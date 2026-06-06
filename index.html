@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>A Little Question 💫</title>
+
+  <!-- Google Fonts: Cormorant Garamond (luxury serif) + Raleway (clean sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       CSS CUSTOM PROPERTIES — DESIGN TOKENS
+    ============================================================ */
+    :root {
+      --black:        #000000;
+      --deep:         #0a0a0f;
+      --mid:          #10101a;
+      --surface:      #14141e;
+      --white:        #ffffff;
+      --white-dim:    rgba(255,255,255,0.75);
+      --white-faint:  rgba(255,255,255,0.35);
+      --rose:         #ff6b8a;
+      --rose-glow:    rgba(255, 107, 138, 0.4);
+      --gold:         #d4a853;
+      --gold-glow:    rgba(212, 168, 83, 0.35);
+
+      /* Button sizes */
+      --btn-radius:   50px;
+      --btn-pad-v:    16px;
+      --btn-pad-h:    48px;
+    }
+
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Raleway', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      cursor: default;
+      user-select: none;
+    }
+
+    /* ============================================================
+       NOISE TEXTURE OVERLAY (atmospheric grain)
+    ============================================================ */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* ============================================================
+       SCREENS
+    ============================================================ */
+    .screen {
+      position: fixed; inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1),
+                  visibility 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       ANIMATED DARK GRADIENT BACKGROUND
+    ============================================================ */
+    .bg-gradient {
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%,   rgba(30,10,25,0.95) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 50% at 80% 80%,  rgba(15,5,30,0.8)  0%, transparent 60%),
+        radial-gradient(ellipse 70% 60% at 10% 90%,  rgba(25,5,15,0.8)  0%, transparent 60%),
+        linear-gradient(160deg, #08080f 0%, #0c0c14 40%, #0a0a12 100%);
+      animation: bgPulse 8s ease-in-out infinite alternate;
+      z-index: 0;
+    }
+    @keyframes bgPulse {
+      0%   { filter: brightness(1.00); }
+      50%  { filter: brightness(1.06); }
+      100% { filter: brightness(0.95); }
+    }
+
+    /* ============================================================
+       LANDING SCREEN (#screen-landing)
+    ============================================================ */
+    #screen-landing {
+      z-index: 10;
+      gap: 0;
+      padding: 24px;
+    }
+
+    /* Decorative top ornament */
+    .ornament {
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      letter-spacing: 0.4em;
+      color: var(--white-faint);
+      margin-bottom: 32px;
+      animation: fadeSlideDown 1.4s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+      opacity: 0;
+    }
+
+    /* Main heading */
+    .landing-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.2rem, 7vw, 5.5rem);
+      font-weight: 300;
+      font-style: italic;
+      line-height: 1.18;
+      text-align: center;
+      max-width: 720px;
+      color: var(--white);
+      text-shadow:
+        0 0 40px rgba(255,255,255,0.25),
+        0 0 80px rgba(255,255,255,0.10),
+        0 2px 4px rgba(0,0,0,0.8);
+      animation: fadeSlideUp 1.4s cubic-bezier(0.2, 0.8, 0.3, 1) 0.2s forwards;
+      opacity: 0;
+      margin-bottom: 16px;
+    }
+
+    /* Thin rule below heading */
+    .divider {
+      width: 80px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--white-faint), transparent);
+      margin: 24px auto 48px;
+      animation: fadeIn 1.4s ease 0.6s forwards;
+      opacity: 0;
+    }
+
+    /* Button row */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: center;
+      justify-content: center;
+      animation: fadeSlideUp 1.4s cubic-bezier(0.2, 0.8, 0.3, 1) 0.8s forwards;
+      opacity: 0;
+    }
+
+    /* Base button style */
+    .btn {
+      font-family: 'Raleway', sans-serif;
+      font-size: clamp(0.9rem, 2.5vw, 1.05rem);
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: var(--btn-pad-v) var(--btn-pad-h);
+      border-radius: var(--btn-radius);
+      border: none;
+      cursor: pointer;
+      transition:
+        transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.25s ease,
+        background 0.25s ease;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* YES / Danyal button */
+    #btn-yes {
+      background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.06) 100%);
+      color: var(--white);
+      border: 1px solid rgba(255,255,255,0.25);
+      box-shadow:
+        0 0 20px rgba(255,255,255,0.06),
+        inset 0 1px 0 rgba(255,255,255,0.15);
+    }
+    #btn-yes:hover {
+      transform: translateY(-3px) scale(1.04);
+      background: linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.10) 100%);
+      box-shadow:
+        0 8px 40px rgba(255,255,255,0.18),
+        0 0 60px rgba(255,255,255,0.08),
+        inset 0 1px 0 rgba(255,255,255,0.25);
+    }
+    #btn-yes:active { transform: scale(0.97); }
+
+    /* NO button */
+    #btn-no {
+      background: transparent;
+      color: var(--white-dim);
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: none;
+      /* position:fixed applied by JS when escaping */
+    }
+    #btn-no:hover {
+      /* intentionally minimal — it runs away */
+      color: var(--white);
+      border-color: rgba(255,255,255,0.25);
+    }
+
+    /* NO button escaping — transitions added AFTER first placement so no jump */
+    #btn-no.escaping {
+      position: fixed !important;
+      z-index: 9000;
+      opacity: 1 !important;
+      visibility: visible !important;
+      display: block !important;
+      pointer-events: auto !important;
+      margin: 0 !important;
+    }
+    #btn-no.escaping.can-transition {
+      transition: left 0.38s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  top  0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* ============================================================
+       YES SCREEN (#screen-yes)
+    ============================================================ */
+    #screen-yes {
+      z-index: 5;
+      background: transparent;
+    }
+
+    /* Heart canvas sits behind text */
+    #heart-canvas {
+      position: fixed; inset: 0;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    /* Yes content */
+    .yes-content {
+      position: relative;
+      z-index: 7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      opacity: 0;
+      transform: scale(0.85);
+      transition: opacity 1.2s cubic-bezier(0.2, 0.8, 0.3, 1) 0.4s,
+                  transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) 0.4s;
+    }
+    .yes-content.reveal {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .yes-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.4rem, 8vw, 6.5rem);
+      font-weight: 300;
+      font-style: italic;
+      line-height: 1.2;
+      color: var(--white);
+      text-shadow:
+        0 0 50px rgba(255,255,255,0.35),
+        0 0 100px rgba(255,180,200,0.20),
+        0 0 160px rgba(255,150,180,0.12);
+      animation: glowPulse 3s ease-in-out infinite;
+      margin-bottom: 20px;
+    }
+
+    .yes-sub {
+      font-family: 'Raleway', sans-serif;
+      font-size: clamp(0.85rem, 2.5vw, 1.1rem);
+      font-weight: 300;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--white-faint);
+      animation: fadeIn 1s ease 1.8s both;
+    }
+
+    /* Glow ring behind yes text */
+    .yes-glow-ring {
+      position: absolute;
+      width: clamp(280px, 60vw, 600px);
+      height: clamp(280px, 60vw, 600px);
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center,
+        rgba(255, 120, 150, 0.10) 0%,
+        rgba(255,  80, 120, 0.05) 40%,
+        transparent 70%);
+      animation: ringPulse 4s ease-in-out infinite;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* ============================================================
+       KEYFRAME ANIMATIONS
+    ============================================================ */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes glowPulse {
+      0%, 100% { text-shadow: 0 0 50px rgba(255,255,255,0.35), 0 0 100px rgba(255,180,200,0.20); }
+      50%       { text-shadow: 0 0 70px rgba(255,255,255,0.50), 0 0 130px rgba(255,180,200,0.35), 0 0 200px rgba(255,120,160,0.18); }
+    }
+    @keyframes ringPulse {
+      0%, 100% { transform: scale(1);    opacity: 1; }
+      50%       { transform: scale(1.12); opacity: 0.7; }
+    }
+
+    /* ============================================================
+       STAR PARTICLES (background ambience on landing)
+    ============================================================ */
+    .stars {
+      position: fixed; inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--white);
+      animation: twinkle var(--dur, 4s) ease-in-out infinite var(--delay, 0s);
+      opacity: 0;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0; transform: scale(0.6); }
+      50%       { opacity: var(--max-op, 0.6); transform: scale(1); }
+    }
+
+    /* ============================================================
+       RESPONSIVE FINE-TUNING
+    ============================================================ */
+    @media (max-width: 480px) {
+      :root {
+        --btn-pad-v: 14px;
+        --btn-pad-h: 36px;
+      }
+      .btn-row { gap: 14px; }
+    }
+    @media (min-width: 1200px) {
+      :root {
+        --btn-pad-v: 18px;
+        --btn-pad-h: 56px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Animated background gradient ─────────────────────────── -->
+  <div class="bg-gradient"></div>
+
+  <!-- ── Twinkling star particles ──────────────────────────────── -->
+  <div class="stars" id="stars-container"></div>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       SCREEN 1 — LANDING
+  ══════════════════════════════════════════════════════════════ -->
+  <section class="screen" id="screen-landing">
+    <p class="ornament">✦ &nbsp; ✦ &nbsp; ✦</p>
+
+    <h1 class="landing-heading">Who's your daddy?&nbsp;🫦</h1>
+
+    <div class="divider"></div>
+
+    <div class="btn-row">
+      <button class="btn" id="btn-yes">Danyal</button>
+      <button class="btn" id="btn-no">Not Danyal</button>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       SCREEN 2 — YES / DANYAL
+  ══════════════════════════════════════════════════════════════ -->
+  <section class="screen hidden" id="screen-yes">
+    <!-- Floating hearts canvas -->
+    <canvas id="heart-canvas"></canvas>
+
+    <!-- Text content -->
+    <div class="yes-content" id="yes-content">
+      <div class="yes-glow-ring"></div>
+      <h2 class="yes-heading">That's my pretty girl&nbsp;🌹</h2>
+      <p class="yes-sub">always &nbsp;&&nbsp; forever</p>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       JAVASCRIPT
+  ══════════════════════════════════════════════════════════════ -->
+  <script>
+  (() => {
+    'use strict';
+
+    /* ── DOM refs ─────────────────────────────────────────────── */
+    const landingScreen = document.getElementById('screen-landing');
+    const yesScreen     = document.getElementById('screen-yes');
+    const btnYes        = document.getElementById('btn-yes');
+    const btnNo         = document.getElementById('btn-no');
+    const yesContent    = document.getElementById('yes-content');
+    const canvas        = document.getElementById('heart-canvas');
+    const ctx           = canvas.getContext('2d');
+    const starsContainer= document.getElementById('stars-container');
+
+    /* ── Detect touch (mobile) ────────────────────────────────── */
+    const isTouchDevice = () =>
+      ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+
+    /* ══════════════════════════════════════════════════════════
+       STARS — ambient twinkling particles
+    ══════════════════════════════════════════════════════════ */
+    (function buildStars() {
+      const count = Math.min(80, Math.floor(window.innerWidth * 0.06));
+      for (let i = 0; i < count; i++) {
+        const s = document.createElement('div');
+        s.className = 'star';
+        const size = Math.random() * 2.5 + 0.5;
+        s.style.cssText = `
+          width:${size}px; height:${size}px;
+          left:${Math.random()*100}%;
+          top:${Math.random()*100}%;
+          --dur:${(Math.random()*4+3).toFixed(1)}s;
+          --delay:-${(Math.random()*6).toFixed(1)}s;
+          --max-op:${(Math.random()*0.5+0.2).toFixed(2)};
+        `;
+        starsContainer.appendChild(s);
+      }
+    })();
+
+    /* ══════════════════════════════════════════════════════════
+       NO BUTTON — sequence of labels
+    ══════════════════════════════════════════════════════════ */
+    const noLabels = [
+      'Not Danyal',
+      'No 💔',
+      'Are you sure?',
+      'Really sure?',
+      'Think again...',
+      'Last chance...',
+      'Wrong answer 😤'
+    ];
+    let noLabelIdx = 0; // current index (0 = original label shown on load)
+
+    /** Advance to next label (cycles after last) */
+    function advanceNoLabel() {
+      noLabelIdx = Math.min(noLabelIdx + 1, noLabels.length - 1);
+      btnNo.textContent = noLabels[noLabelIdx];
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       NO BUTTON — escape behaviour
+    ══════════════════════════════════════════════════════════ */
+
+    // Track whether the NO button has been pinned to fixed yet
+    let noIsFixed = false;
+
+    /**
+     * Pin NO button to position:fixed exactly where it currently sits.
+     * We snapshot rect, apply fixed + explicit left/top in ONE synchronous
+     * block so the browser never sees it at 0,0.
+     * Transitions are added only AFTER the first paint (via requestAnimationFrame)
+     * so the initial placement is instant.
+     */
+    function makeNoFixed() {
+      if (noIsFixed) return;
+      const r = btnNo.getBoundingClientRect();
+      // Lock explicit size so it won't collapse when removed from flow
+      btnNo.style.width  = r.width  + 'px';
+      btnNo.style.height = r.height + 'px';
+      // Place at current visual position first (no transition yet)
+      btnNo.style.left = r.left + 'px';
+      btnNo.style.top  = r.top  + 'px';
+      btnNo.classList.add('escaping');   // position:fixed kicks in here
+      noIsFixed = true;
+      // Enable smooth transitions only after the first fixed placement is painted
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => { btnNo.classList.add('can-transition'); });
+      });
+    }
+
+    /**
+     * Move NO button to a random on-screen position (with padding).
+     * Always stays fully inside the viewport.
+     */
+    function teleportNo() {
+      makeNoFixed();
+      advanceNoLabel();
+
+      const pad = 16;
+      // Use stored explicit width/height (reliable after makeNoFixed)
+      const bw  = parseFloat(btnNo.style.width)  || 160;
+      const bh  = parseFloat(btnNo.style.height) || 52;
+      const maxX = Math.max(pad, window.innerWidth  - bw - pad);
+      const maxY = Math.max(pad, window.innerHeight - bh - pad);
+
+      btnNo.style.left = (Math.random() * (maxX - pad) + pad) + 'px';
+      btnNo.style.top  = (Math.random() * (maxY - pad) + pad) + 'px';
+    }
+
+    /** Desktop: run-away on mouse proximity */
+    function handleMouseMove(e) {
+      if (!btnNo.classList.contains('escaping')) {
+        // Check proximity before button is fixed
+        const r = btnNo.getBoundingClientRect();
+        const cx = r.left + r.width  / 2;
+        const cy = r.top  + r.height / 2;
+        const dx = e.clientX - cx;
+        const dy = e.clientY - cy;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 120) teleportNo();
+        return;
+      }
+      // Already fixed — check proximity to its current position
+      const r = btnNo.getBoundingClientRect();
+      const cx = r.left + r.width  / 2;
+      const cy = r.top  + r.height / 2;
+      const dx = e.clientX - cx;
+      const dy = e.clientY - cy;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 120) teleportNo();
+    }
+
+    /** Mobile: run-away on tap */
+    function handleNoTouch(e) {
+      e.preventDefault();
+      teleportNo();
+    }
+
+    // Bind events
+    if (isTouchDevice()) {
+      btnNo.addEventListener('touchstart', handleNoTouch, { passive: false });
+    } else {
+      document.addEventListener('mousemove', handleMouseMove);
+      // Also handle click (in case user clicks before hover triggers escape)
+      btnNo.addEventListener('click', teleportNo);
+    }
+
+    /* ══════════════════════════════════════════════════════════
+       YES BUTTON — transition to YES screen
+    ══════════════════════════════════════════════════════════ */
+    btnYes.addEventListener('click', () => {
+      // Fade out landing
+      landingScreen.classList.add('hidden');
+
+      // Show yes screen
+      yesScreen.classList.remove('hidden');
+
+      // Start hearts after short delay
+      setTimeout(() => {
+        resizeCanvas();
+        startHearts();
+      }, 300);
+
+      // Reveal text with transition
+      setTimeout(() => {
+        yesContent.classList.add('reveal');
+      }, 500);
+    });
+
+    /* ══════════════════════════════════════════════════════════
+       FLOATING HEARTS — canvas animation
+    ══════════════════════════════════════════════════════════ */
+
+    /** Resize canvas to fill viewport */
+    function resizeCanvas() {
+      canvas.width  = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    /** Draw a heart shape centred at (x, y) with given size & alpha */
+    function drawHeart(x, y, size, alpha, color) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle   = color;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.bezierCurveTo(x,        y - size*0.3,
+                        x - size*0.5, y - size*0.9,
+                        x - size,    y - size*0.5);
+      ctx.bezierCurveTo(x - size*1.5, y - size*0.1,
+                        x - size*1.5, y + size*0.5,
+                        x,            y + size*1.0);
+      ctx.bezierCurveTo(x + size*1.5, y + size*0.5,
+                        x + size*1.5, y - size*0.1,
+                        x + size,     y - size*0.5);
+      ctx.bezierCurveTo(x + size*0.5, y - size*0.9,
+                        x,            y - size*0.3,
+                        x,            y);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Heart particle pool
+    let hearts = [];
+    let animFrameId = null;
+
+    const HEART_COLORS = [
+      '#ff6b8a', '#ff8fa3', '#ffb3c1',
+      '#ff4d6d', '#ff9eb5', '#ffc8d5',
+      '#ff3055', '#ffffff', '#ffd6e0',
+    ];
+
+    function spawnHeart(yOverride) {
+      const size  = Math.random() * 16 + 8;              // 8–24 px
+      const color = HEART_COLORS[Math.floor(Math.random() * HEART_COLORS.length)];
+      hearts.push({
+        x:        Math.random() * canvas.width,
+        y:        (yOverride !== undefined) ? yOverride : canvas.height + size * 2,
+        baseX:    0,            // set below after push — used for sine wobble
+        size,
+        // px per SECOND (delta-time based) — consistent across all frame rates
+        speedPx:  Math.random() * 55 + 25,               // 25–80 px/s upward
+        wobbleFreq: Math.random() * 0.8 + 0.4,           // Hz
+        wobbleAmp:  Math.random() * 28 + 8,              // ±px
+        phase:    Math.random() * Math.PI * 2,
+        color,
+        alpha:    Math.random() * 0.5 + 0.35,
+        age:      0,                                      // seconds
+      });
+      // Store spawn x as the wobble centre
+      hearts[hearts.length - 1].baseX = hearts[hearts.length - 1].x;
+    }
+
+    let lastSpawn    = 0;
+    let lastFrameTs  = 0;   // for delta-time
+
+    function animateHearts(ts) {
+      animFrameId = requestAnimationFrame(animateHearts);
+
+      // Delta time in seconds, capped at 100ms to avoid big jumps after tab switch
+      const dt = Math.min((ts - (lastFrameTs || ts)) / 1000, 0.1);
+      lastFrameTs = ts;
+
+      // Clear
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Spawn 2 hearts every ~55ms
+      if (ts - lastSpawn > 55) {
+        spawnHeart(); spawnHeart();
+        lastSpawn = ts;
+      }
+
+      // Update & draw — use dt so motion is frame-rate independent
+      hearts = hearts.filter(h => {
+        h.age += dt;
+        h.y   -= h.speedPx * dt;
+        // Smooth sine wobble: position is purely sin-based from baseX,
+        // never accumulated, so no drift / jitter
+        h.x    = h.baseX + Math.sin(h.phase + h.age * h.wobbleFreq * Math.PI * 2) * h.wobbleAmp;
+
+        // Fade in over first 0.4s, fade out near top
+        const fadeIn    = Math.min(h.age / 0.4, 1);
+        const fadeStart = canvas.height * 0.18;
+        const fadeOut   = h.y < fadeStart ? Math.max(0, h.y / fadeStart) : 1;
+        const alpha     = h.alpha * fadeIn * fadeOut;
+
+        if (h.y + h.size * 2 > 0 && alpha > 0.01) {
+          drawHeart(h.x, h.y, h.size, alpha, h.color);
+          return true;
+        }
+        return false;
+      });
+    }
+
+    function startHearts() {
+      if (animFrameId) return;
+      resizeCanvas();
+      // Pre-seed hearts across the full screen so it's immediately full
+      for (let i = 0; i < 55; i++) {
+        spawnHeart(Math.random() * canvas.height);
+        // Give each pre-seeded heart a random age so wobble phases are spread out
+        const h = hearts[hearts.length - 1];
+        h.age = Math.random() * 6;  // up to 6 virtual seconds of age
+        h.x   = h.baseX + Math.sin(h.phase + h.age * h.wobbleFreq * Math.PI * 2) * h.wobbleAmp;
+      }
+      lastFrameTs = 0;
+      requestAnimationFrame(animateHearts);
+    }
+
+  })();
+  </script>
+</body>
+</html>
